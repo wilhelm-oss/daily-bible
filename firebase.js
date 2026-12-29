@@ -10,9 +10,9 @@ export async function connect(){
  return{
   onUser:f=>U.onAuthStateChanged(auth,u=>f(u?{uid:u.uid,email:u.email,name:u.displayName||'',admin:u.emailVerified&&ADMINS.includes(u.email)}:null)),
   register:(email,pw)=>U.createUserWithEmailAndPassword(auth,email,pw),
-  login:(email,pw)=>U.signInWithEmailAndPassword(auth,email,pw),
+  sendLink:email=>U.sendSignInLinkToEmail(auth,email,{url:location.origin+location.pathname,handleCodeInApp:true}),
+  isLink:url=>U.isSignInWithEmailLink(auth,url),finishLink:(email,url)=>U.signInWithEmailLink(auth,email,url),
   google:()=>{const p=new U.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return U.signInWithPopup(auth,p)},
-  reset:email=>U.sendPasswordResetEmail(auth,email),
   async logout(){await U.signOut(auth);try{await F.terminate(db);await F.clearIndexedDbPersistence(db)}catch(e){}location.reload()},
   watchMember:(id,f,bad)=>F.onSnapshot(d('members',id),s=>f(s.exists()?s.data():null,s.metadata.fromCache),bad),
   watchProgress:(id,f,bad)=>F.onSnapshot(d('progress',id),s=>f(s.exists()?s.data():{}),bad),
