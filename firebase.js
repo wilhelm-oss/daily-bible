@@ -18,6 +18,7 @@ export async function connect(){
   watchProgress:(id,f,bad)=>F.onSnapshot(d('progress',id),s=>f(s.exists()?s.data():{}),bad),
   watchMembers:(f,bad)=>F.onSnapshot(F.collection(db,'members'),s=>f(all(s)),bad),
   watchAllProgress:(f,bad)=>F.onSnapshot(F.collection(db,'progress'),s=>f(all(s)),bad),
+  watchVideos:(f,bad)=>F.onSnapshot(d('settings','videos'),s=>f(s.exists()?s.data():{}),bad),setVideo:(k,x)=>F.setDoc(d('settings','videos'),{[k]:x},{merge:true}),
   setMember:(id,x)=>F.setDoc(d('members',id),x,{merge:true}),newMember:(id,x)=>F.setDoc(d('members',id),x),
   setProgress:(id,x)=>F.setDoc(d('progress',id),x,{merge:true}),clearProgress:id=>F.deleteDoc(d('progress',id)),
   addTime:(id,day,sec,visit,open,now)=>F.setDoc(d('progress',id),{days:{[day]:{s:F.increment(sec),n:F.increment(visit),z:now,...(open?{a:open}:{})}}},{merge:true}),
